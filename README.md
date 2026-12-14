@@ -2,13 +2,14 @@
 
 [![CI](https://github.com/seths10/task-clock/actions/workflows/ci.yml/badge.svg)](https://github.com/seths10/task-clock/actions/workflows/ci.yml)
 
-Track your day on a 24-hour clock. Each task is drawn as a coloured arc on the
-dial, so you can see at a glance how your day is split up.
+My spin on the usual to-do app: instead of a list, you track your day on a
+24-hour clock. Each task is drawn as a coloured arc on the dial, so you can see
+at a glance how your day is split up.
 
 **Live demo:** [task-clocked.vercel.app](https://task-clocked.vercel.app)
 
 <div align="center">
-  <img src="./image.png" alt="Task Clock showing tasks as coloured arcs on a 24-hour dial" width="800">
+  <img src="./docs/screenshots/desktop-dark.png" alt="Task Clock showing tasks as coloured arcs on a 24-hour dial" width="800">
 </div>
 
 ## What it does
@@ -31,6 +32,19 @@ dial, so you can see at a glance how your day is split up.
 - **Light and dark mode**, following your system setting by default.
 - Tasks are saved in your browser's `localStorage`, so there's no account or
   backend.
+
+## Screenshots
+
+Adding a task by picking a slot on the clock:
+
+<img src="./docs/screenshots/desktop-light-add-task.png" alt="The add-task panel open after picking 2 PM to 4:30 PM on the clock" width="800">
+
+On a phone:
+
+<p>
+  <img src="./docs/screenshots/mobile-dark.png" alt="Task Clock on a phone with the timeline under the clock" width="260">
+  <img src="./docs/screenshots/mobile-dark-add-task.png" alt="The add-task panel on a phone" width="260">
+</p>
 
 ## Tech stack
 
