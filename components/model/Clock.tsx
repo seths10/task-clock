@@ -1,5 +1,6 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "next-themes";
 import { Task, ClockProps } from "@/types";
 import {
   getAngle,
@@ -48,8 +49,11 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
     }, 3000);
   };
 
-  const isDarkMode =
-    typeof window !== "undefined" && localStorage.getItem("theme") === "dark";
+  // resolvedTheme comes from the app's ThemeProvider, so the clock re-renders
+  // when the theme changes. It is undefined during server rendering and the
+  // first client render, which keeps the two in sync (no hydration mismatch).
+  const { resolvedTheme } = useTheme();
+  const isDarkMode = resolvedTheme === "dark";
 
   const handleMouseUp = () => {
     if (pressTimeoutRef.current) {
