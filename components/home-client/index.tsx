@@ -123,8 +123,11 @@ export default function HomeClient() {
       duration: 5000,
     });
 
+    // Start fresh next time: clear the fields and the colour picker, and
+    // close the form, since the toast and the clock show the new task.
     form.reset();
     setShowColorInput(false);
+    setIsFormVisible(false);
   }
 
   return (
