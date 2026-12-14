@@ -88,9 +88,12 @@ export default function HomeClient() {
   }
 
   return (
-    <div className="absolute top-0 z-[-2] h-screen w-screen bg-[#e6e5e5] dark:bg-[#000000] dark:bg-[radial-gradient(#ffffff33_0.5px,#09090b_1px)] dark:bg-[size:30px_30px]">
+    // Below the xl breakpoint the page is one scrolling column (navbar, clock,
+    // timeline, footer). From xl up, the timeline and footer sit beside the
+    // clock, as on a laptop or desktop.
+    <div className="absolute top-0 z-[-2] min-h-screen w-full xl:h-screen bg-[#e6e5e5] dark:bg-[#000000] dark:bg-[radial-gradient(#ffffff33_0.5px,#09090b_1px)] dark:bg-[size:30px_30px]">
       <Navbar />
-      <div className="flex justify-center items-center pt-[5rem] w-full h-full">
+      <div className="flex justify-center items-center w-full px-4 pt-24 xl:px-0 xl:pt-[5rem] xl:h-full">
         <Clock
           tasks={tasks}
           size={600}
@@ -100,7 +103,7 @@ export default function HomeClient() {
         />
       </div>
 
-      <div className="absolute bottom-5 right-10">
+      <div className="fixed bottom-5 right-5 z-10 md:right-10 xl:absolute">
         <AddTaskPanel
           open={isPanelOpen}
           onOpenChange={setIsPanelOpen}
@@ -121,7 +124,7 @@ export default function HomeClient() {
         />
       </div>
 
-      <div className="absolute left-5 top-1/2 transform -translate-y-1/2 w-60">
+      <div className="mx-5 mt-6 max-w-sm xl:absolute xl:left-5 xl:top-1/2 xl:-translate-y-1/2 xl:w-60 xl:m-0">
         {tasks.length > 0 && (
           <h2 className="dark:text-[#ffffff80] text-dark mb-2 text-sm tracking-wide font-light">
             Timeline
@@ -169,12 +172,14 @@ export default function HomeClient() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 absolute bottom-5 left-5 overflow-hidden">
+      <div className="flex items-center gap-2 px-5 pt-8 pb-24 overflow-hidden xl:absolute xl:bottom-5 xl:left-5 xl:p-0">
         <Info size={20} className="dark:text-white text-dark" />
         <div className="flex flex-col gap-1">
+          {/* Not flex: each word is its own span, and a flex row can't wrap
+              them onto a second line on small screens. */}
           <TextEffect
             per="word"
-            className="text-xs dark:text-white/80 text-dark flex items-center"
+            className="text-xs dark:text-white/80 text-dark"
             as="h3"
             preset="slide"
           >
