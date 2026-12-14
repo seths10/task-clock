@@ -22,3 +22,12 @@ export const getCoordinatesForAngle = (
   const y = center + radius * Math.sin(radians);
   return { x, y };
 };
+
+// SVG arcs need a "large arc" flag: 1 when the arc covers more than half the
+// circle. We measure clockwise from start to end, and the "+ 360) % 360"
+// wraps the result so a task that crosses midnight (e.g. 22:00 to 01:00,
+// 330° to 15°) still gets the right span (45°).
+export const getLargeArcFlag = (startAngle: number, endAngle: number) => {
+  const sweep = (endAngle - startAngle + 360) % 360;
+  return sweep > 180 ? 1 : 0;
+};

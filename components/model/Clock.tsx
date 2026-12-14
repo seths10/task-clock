@@ -1,7 +1,11 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Task, ClockProps } from "@/types";
-import { getAngle, getCoordinatesForAngle } from "@/lib/clock-math";
+import {
+  getAngle,
+  getCoordinatesForAngle,
+  getLargeArcFlag,
+} from "@/lib/clock-math";
 
 const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -134,7 +138,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         const startAngle = getAngle(task.startTime);
         const endAngle = getAngle(task.endTime);
         const radius = size / 2 - 20;
-        const largeArcFlag = endAngle - startAngle <= 180 ? 0 : 1;
+        const largeArcFlag = getLargeArcFlag(startAngle, endAngle);
 
         const start = getCoordinatesForAngle(startAngle, radius, center);
         const end = getCoordinatesForAngle(endAngle, radius, center);

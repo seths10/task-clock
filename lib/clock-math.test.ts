@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getAngle, getCoordinatesForAngle } from "@/lib/clock-math";
+import {
+  getAngle,
+  getCoordinatesForAngle,
+  getLargeArcFlag,
+} from "@/lib/clock-math";
 
 // Builds a local-time Date for today at hh:mm.
 const at = (hours: number, minutes = 0) => {
@@ -54,5 +58,21 @@ describe("getCoordinatesForAngle", () => {
       const { x, y } = getCoordinatesForAngle(angle, radius, center);
       expect(Math.hypot(x - center, y - center)).toBeCloseTo(radius);
     }
+  });
+});
+
+describe("getLargeArcFlag", () => {
+  it("uses the small arc for spans up to half the dial", () => {
+    expect(getLargeArcFlag(0, 90)).toBe(0); // 00:00 to 06:00
+    expect(getLargeArcFlag(90, 270)).toBe(0); // exactly 12 hours
+  });
+
+  it("uses the large arc for spans over half the dial", () => {
+    expect(getLargeArcFlag(15, 300)).toBe(1); // 01:00 to 20:00
+  });
+
+  it("handles tasks that cross midnight", () => {
+    expect(getLargeArcFlag(330, 15)).toBe(0); // 22:00 to 01:00, 3 hours
+    expect(getLargeArcFlag(300, 285)).toBe(1); // 20:00 to 19:00, 23 hours
   });
 });

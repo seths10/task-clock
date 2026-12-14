@@ -84,10 +84,19 @@ export default function HomeClient() {
       return new Date(new Date().setHours(hours, minutes, 0, 0));
     };
 
+    const startTime = parseTime(data.startTime);
+    const endTime = parseTime(data.endTime);
+
+    // If the end is earlier than the start (e.g. 22:00 to 01:00), the task
+    // crosses midnight, so it ends on the next day.
+    if (endTime < startTime) {
+      endTime.setDate(endTime.getDate() + 1);
+    }
+
     const newTask: Task = {
       task: data.task,
-      startTime: parseTime(data.startTime),
-      endTime: parseTime(data.endTime),
+      startTime,
+      endTime,
       color: data.color || generateRandomColor(),
     };
 
