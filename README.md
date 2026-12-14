@@ -121,7 +121,6 @@ schema/schema.ts        Zod schema for the add-task panel
 types/                  Shared TypeScript types
 ```
 
-## Contributing
+## License
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) and the
-[Code of Conduct](./CODE_OF_CONDUCT.md). Licensed under the [MIT License](./LICENSE).
+[MIT](./LICENSE)
