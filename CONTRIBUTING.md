@@ -1,6 +1,6 @@
 # Contribution Guidelines
 
-_Welcome hackers! It is **awesome** to have you here! Before you start contributing with this project make sure you read our [Code Of Conduct](https://github.com/seths10/task-clock/blob/main/CODE_OF_CONDUCT.md).
+_Welcome hackers! It is **awesome** to have you here! Before you start contributing with this project make sure you read our [Code Of Conduct](./CODE_OF_CONDUCT.md).
 
 ## Submitting a pull request
 
