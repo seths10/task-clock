@@ -35,3 +35,23 @@ export const getLargeArcFlag = (startAngle: number, endAngle: number) => {
   const sweep = (endAngle - startAngle + 360) % 360;
   return sweep > 180 ? 1 : 0;
 };
+
+// The inverse of getCoordinatesForAngle: given a point (e.g. where the user
+// clicked), returns its angle on the dial, 0° at the top, going clockwise.
+// atan2 measures from 3 o'clock, so we add 90° to start at 12 o'clock, then
+// wrap negative angles into the 0-360 range.
+export const getAngleFromPoint = (x: number, y: number, center: number) => {
+  const degrees = (Math.atan2(y - center, x - center) * 180) / Math.PI + 90;
+  return (degrees + 360) % 360;
+};
+
+// The inverse of getAngle: turns an angle into minutes since midnight,
+// snapped to the nearest `step` minutes. The "% (24 * 60)" makes a click just
+// before the top of the dial (e.g. 359°) snap to midnight (0), not 24:00.
+export const angleToMinutes = (angle: number, step: number) => {
+  const minutes = (angle / 360) * 24 * 60;
+  return (Math.round(minutes / step) * step) % (24 * 60);
+};
+
+// Minutes since midnight to an angle on the dial, e.g. 360 (06:00) is 90°.
+export const minutesToAngle = (minutes: number) => (minutes / (24 * 60)) * 360;

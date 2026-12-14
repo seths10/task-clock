@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   endsNextDay,
+  formatDuration,
   formatTaskTime,
+  fromMinutes,
+  getDurationMinutes,
+  nextStepAfter,
+  shiftTime,
   timeOnDay,
+  toMinutes,
   toTaskTimes,
 } from "@/lib/task-time";
 
@@ -115,5 +121,50 @@ describe("endsNextDay", () => {
   it("is false while a time is still empty", () => {
     expect(endsNextDay("22:00", "")).toBe(false);
     expect(endsNextDay("", "01:00")).toBe(false);
+  });
+});
+
+describe("toMinutes and fromMinutes", () => {
+  it("convert between HH:MM and minutes since midnight", () => {
+    expect(toMinutes("00:00")).toBe(0);
+    expect(toMinutes("01:30")).toBe(90);
+    expect(toMinutes("23:45")).toBe(1425);
+    expect(fromMinutes(90)).toBe("01:30");
+    expect(fromMinutes(1425)).toBe("23:45");
+  });
+
+  it("wraps around midnight in both directions", () => {
+    expect(fromMinutes(24 * 60 + 30)).toBe("00:30");
+    expect(fromMinutes(-15)).toBe("23:45");
+  });
+});
+
+describe("shiftTime", () => {
+  it("steps forwards and backwards across midnight", () => {
+    expect(shiftTime("09:45", 15)).toBe("10:00");
+    expect(shiftTime("23:45", 30)).toBe("00:15");
+    expect(shiftTime("00:00", -60)).toBe("23:00");
+  });
+});
+
+describe("getDurationMinutes and formatDuration", () => {
+  it("measures forwards, including tasks that cross midnight", () => {
+    expect(getDurationMinutes("09:00", "10:30")).toBe(90);
+    expect(getDurationMinutes("22:00", "01:00")).toBe(180);
+    expect(getDurationMinutes("09:00", "09:00")).toBe(0);
+  });
+
+  it("formats durations for the panel", () => {
+    expect(formatDuration(45)).toBe("45m");
+    expect(formatDuration(120)).toBe("2h");
+    expect(formatDuration(90)).toBe("1h 30m");
+  });
+});
+
+describe("nextStepAfter", () => {
+  it("rounds up to the next 15 minutes", () => {
+    expect(nextStepAfter(new Date(2026, 11, 14, 9, 7))).toBe("09:15");
+    expect(nextStepAfter(new Date(2026, 11, 14, 9, 15))).toBe("09:15");
+    expect(nextStepAfter(new Date(2026, 11, 14, 23, 50))).toBe("00:00");
   });
 });
