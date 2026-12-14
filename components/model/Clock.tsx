@@ -134,7 +134,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         );
       })}
 
-      {tasks.map((task, index) => {
+      {tasks.map((task) => {
         const startAngle = getAngle(task.startTime);
         const endAngle = getAngle(task.endTime);
         const radius = size / 2 - 20;
@@ -143,7 +143,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         const start = getCoordinatesForAngle(startAngle, radius, center);
         const end = getCoordinatesForAngle(endAngle, radius, center);
 
-        const isHovered = hoveredTask === task;
+        const isHovered = hoveredTask?.id === task.id;
 
         const d = [
           `M ${start.x} ${start.y}`,
@@ -152,7 +152,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
 
         return (
           <motion.path
-            key={index}
+            key={task.id}
             d={d}
             fill="none"
             cursor={isHovered ? "pointer" : "default"}

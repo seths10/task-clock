@@ -53,13 +53,16 @@ export default function HomeClient() {
       if (storedTasks) {
         try {
           const parsedTasks = JSON.parse(storedTasks);
-          const validatedTasks = parsedTasks.map((task: any) => ({
+          const validatedTasks: Task[] = parsedTasks.map((task: any) => ({
             ...task,
+            // Tasks saved before ids existed don't have one, so add it here.
+            id: typeof task.id === "string" ? task.id : crypto.randomUUID(),
             startTime: new Date(task.startTime),
             endTime: new Date(task.endTime),
           }));
 
           setTasks(validatedTasks);
+          localStorage.setItem("tasks", JSON.stringify(validatedTasks));
         } catch (error) {
           sonner.error("Failed to parse tasks from local storage");
         }
@@ -72,7 +75,7 @@ export default function HomeClient() {
   );
 
   const onDeleteTask = (taskToDelete: Task) => {
-    const updatedTasks = tasks.filter((task) => task !== taskToDelete);
+    const updatedTasks = tasks.filter((task) => task.id !== taskToDelete.id);
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
     sonner(`Deleted task: '${taskToDelete.task}'`, { duration: 5000 });
@@ -94,6 +97,7 @@ export default function HomeClient() {
     }
 
     const newTask: Task = {
+      id: crypto.randomUUID(),
       task: data.task,
       startTime,
       endTime,
@@ -275,11 +279,11 @@ export default function HomeClient() {
           </h2>
         )}
         <div className="space-y-3 relative max-h-[300px] overflow-y-auto">
-          {sortedTasks.map((task, index) => {
+          {sortedTasks.map((task) => {
             const isTaskCompleted = new Date() > task.endTime;
 
             return (
-              <div key={index} className="relative">
+              <div key={task.id} className="relative">
                 <div className="flex items-start relative z-10">
                   <div className="flex flex-col items-center mr-2">
                     <div
