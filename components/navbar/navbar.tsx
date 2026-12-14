@@ -36,6 +36,14 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
+  // The page is pre-rendered at build time, so the server's date and time are
+  // stale by the time it loads. Rendering them before mount caused a React
+  // hydration error and briefly showed the build date. The navbar is
+  // absolutely positioned, so rendering nothing first doesn't shift layout.
+  if (!mounted) {
+    return null;
+  }
+
   return (
     <div className="bg-transparent absolute top-0 left-0 right-0 flex items-center justify-between h-10 px-5 py-8">
       <div className="flex h-3.5 items-center gap-3">
@@ -60,23 +68,21 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-2">
-        {mounted ? (
-          <button
-            aria-label="theme button"
-            className="rounded-lg p-2 duration-300"
-            onClick={() => {
-              setTheme(resolvedTheme === "dark" ? "light" : "dark");
-            }}
-            type="button"
-          >
-            {resolvedTheme === "dark" && (
-              <Sun aria-hidden="true" className="h-5 w-5" />
-            )}
-            {resolvedTheme === "light" && (
-              <Moon aria-hidden="true" className="h-5 w-5" />
-            )}
-          </button>
-        ) : null}
+        <button
+          aria-label="theme button"
+          className="rounded-lg p-2 duration-300"
+          onClick={() => {
+            setTheme(resolvedTheme === "dark" ? "light" : "dark");
+          }}
+          type="button"
+        >
+          {resolvedTheme === "dark" && (
+            <Sun aria-hidden="true" className="h-5 w-5" />
+          )}
+          {resolvedTheme === "light" && (
+            <Moon aria-hidden="true" className="h-5 w-5" />
+          )}
+        </button>
       </div>
     </div>
   );

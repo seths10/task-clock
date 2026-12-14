@@ -9,9 +9,13 @@ export const getAngle = (time: Date): number => {
   return ((hours + minutes / 60) / 24) * 360;
 };
 
+const roundTo2 = (value: number) => Math.round(value * 100) / 100;
+
 // Turns an angle on the dial into SVG x/y coordinates around `center`.
 // In SVG maths 0° points right (3 o'clock), so we subtract 90° to start at
-// the top instead.
+// the top instead. Results are rounded to 0.01px: Node and the browser can
+// disagree in the 14th decimal place of Math.cos/sin, which React reports as
+// a hydration mismatch.
 export const getCoordinatesForAngle = (
   angle: number,
   radius: number,
@@ -20,7 +24,7 @@ export const getCoordinatesForAngle = (
   const radians = (angle - 90) * (Math.PI / 180);
   const x = center + radius * Math.cos(radians);
   const y = center + radius * Math.sin(radians);
-  return { x, y };
+  return { x: roundTo2(x), y: roundTo2(y) };
 };
 
 // SVG arcs need a "large arc" flag: 1 when the arc covers more than half the

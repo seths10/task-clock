@@ -53,10 +53,16 @@ describe("getCoordinatesForAngle", () => {
     expect(left.y).toBeCloseTo(300);
   });
 
+  it("rounds to 2 decimal places so server and browser agree", () => {
+    const { x, y } = getCoordinatesForAngle(37, radius, center);
+    expect(x).toBe(Math.round(x * 100) / 100);
+    expect(y).toBe(Math.round(y * 100) / 100);
+  });
+
   it("always lands exactly `radius` away from the centre", () => {
     for (const angle of [0, 37, 133.5, 222, 359]) {
       const { x, y } = getCoordinatesForAngle(angle, radius, center);
-      expect(Math.hypot(x - center, y - center)).toBeCloseTo(radius);
+      expect(Math.hypot(x - center, y - center)).toBeCloseTo(radius, 1);
     }
   });
 });

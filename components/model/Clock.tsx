@@ -2,6 +2,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
 import { Task, ClockProps } from "@/types";
+import { useHydration } from "@/hooks/useHydration";
 import {
   getAngle,
   getCoordinatesForAngle,
@@ -10,6 +11,7 @@ import {
 
 const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
+  const hydrated = useHydration();
   const [hoveredTask, setHoveredTask] = React.useState<Task | null>(null);
   const [hoverPosition, setHoverPosition] = React.useState<{
     x: number;
@@ -62,10 +64,11 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   };
 
   // resolvedTheme comes from the app's ThemeProvider, so the clock re-renders
-  // when the theme changes. It is undefined during server rendering and the
-  // first client render, which keeps the two in sync (no hydration mismatch).
+  // when the theme changes. The server can't know the theme, so we wait until
+  // after hydration to use it; otherwise the first browser render could
+  // disagree with the server HTML (a hydration mismatch).
   const { resolvedTheme } = useTheme();
-  const isDarkMode = resolvedTheme === "dark";
+  const isDarkMode = hydrated && resolvedTheme === "dark";
 
   const handleMouseUp = () => {
     if (pressTimeoutRef.current) {
@@ -194,14 +197,18 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         );
       })}
 
-      <line
-        x1={size / 2}
-        y1={size / 2}
-        x2={currentHand.x}
-        y2={currentHand.y}
-        stroke="teal"
-        strokeWidth="0.5"
-      />
+      {/* The server pre-renders at build time, so only draw the current-time
+          hand once we're in the browser and know the real time. */}
+      {hydrated && (
+        <line
+          x1={size / 2}
+          y1={size / 2}
+          x2={currentHand.x}
+          y2={currentHand.y}
+          stroke="teal"
+          strokeWidth="0.5"
+        />
+      )}
 
       <circle cx={size / 2} cy={size / 2} r="0.25" fill="white" />
 
