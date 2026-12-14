@@ -12,6 +12,8 @@ import { formatTaskTime, toMinutes } from "@/lib/task-time";
 import { useSlotPicker } from "@/hooks/useSlotPicker";
 import SlotPreview from "@/components/model/SlotPreview";
 
+const HAND_COLOR = "#14b8a6";
+
 const Clock: React.FC<ClockProps> = ({
   tasks,
   size,
@@ -145,11 +147,7 @@ const Clock: React.FC<ClockProps> = ({
         const hour = i === 0 ? 12 : i > 12 ? i - 12 : i;
         const ampm = i < 12 ? "AM" : "PM";
         const isMainHour = i === 12 || i === 0;
-        let { x, y } = getCoordinatesForAngle(i * 15, size / 2 + 5, center);
-
-        if (i === 0) {
-          y += 15;
-        }
+        const { x, y } = getCoordinatesForAngle(i * 15, size / 2 + 5, center);
 
         const lineEnd = getCoordinatesForAngle(i * 15, size / 2 - 30, center);
         return (
@@ -159,9 +157,10 @@ const Clock: React.FC<ClockProps> = ({
               y1={size / 2}
               x2={lineEnd.x}
               y2={lineEnd.y}
-              stroke={isDarkMode ? "#888888" : "#000000"}
-              strokeWidth="0.05"
-              strokeDasharray="5"
+              stroke={isDarkMode ? "#2dd4bf" : "#0d9488"}
+              strokeOpacity={i % 6 === 0 ? 0.75 : 0.45}
+              strokeWidth={0.75}
+              strokeDasharray="4 4"
             />
 
             <text
@@ -247,24 +246,42 @@ const Clock: React.FC<ClockProps> = ({
       {/* The server pre-renders at build time, so only draw the current-time
           hand once we're in the browser and know the real time. */}
       {hydrated && (
-        <line
-          x1={size / 2}
-          y1={size / 2}
-          x2={currentHand.x}
-          y2={currentHand.y}
-          stroke="teal"
-          strokeWidth="0.5"
-          pointerEvents="none"
-        />
+        <g pointerEvents="none">
+          <line
+            x1={center}
+            y1={center}
+            x2={currentHand.x}
+            y2={currentHand.y}
+            stroke={HAND_COLOR}
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+          <motion.circle
+            cx={currentHand.x}
+            cy={currentHand.y}
+            fill={HAND_COLOR}
+            initial={{ r: 5, opacity: 0.5 }}
+            animate={{ r: 14, opacity: 0 }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+          />
+          <circle
+            cx={currentHand.x}
+            cy={currentHand.y}
+            r={5}
+            fill={HAND_COLOR}
+            stroke={isDarkMode ? "#1a1a1a" : "#ffffff"}
+            strokeWidth={2}
+          />
+          <circle
+            cx={center}
+            cy={center}
+            r={5}
+            fill={HAND_COLOR}
+            stroke={isDarkMode ? "#1a1a1a" : "#ffffff"}
+            strokeWidth={2}
+          />
+        </g>
       )}
-
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r="0.25"
-        fill="white"
-        pointerEvents="none"
-      />
 
       {preview && (
         <SlotPreview
