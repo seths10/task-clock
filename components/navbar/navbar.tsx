@@ -48,9 +48,13 @@ export default function Navbar() {
   }
 
   return (
-    <div className="bg-transparent absolute top-0 left-0 right-0 flex items-center justify-between h-10 px-5 py-8">
+    // On phones the date gets its own centred row under the time and theme
+    // button. From md up it is one row, with the date centred on the page.
+    <div className="bg-transparent absolute top-0 left-0 right-0 flex flex-wrap items-center justify-between gap-y-3 px-5 pt-5 md:pt-8">
       <div className="flex h-3.5 items-center gap-3">
-        <p className="text-lg dark:text-white text-dark">{formattedTime}</p>
+        <p className="text-lg whitespace-nowrap dark:text-white text-dark">
+          {formattedTime}
+        </p>
         <Separator
           className="dark:bg-[#ffffff1c] bg-slate-400"
           orientation="vertical"
@@ -60,7 +64,7 @@ export default function Navbar() {
         </p>
       </div>
 
-      <div className="text-sm uppercase mr-20 dark:text-[#ffffff80] text-dark flex gap-1.5">
+      <div className="order-last w-full flex justify-center gap-1.5 text-sm uppercase dark:text-[#ffffff80] text-dark md:order-none md:w-auto md:absolute md:left-1/2 md:-translate-x-1/2">
         <p>{getWeekdayFromIndex(weekday)}</p>
         <span className="dark:text-white text-dark font-semibold">
           {getDayFromIndex(day)}
