@@ -29,6 +29,14 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
     return () => clearInterval(timer);
   }, []);
 
+  // Stop any pending long-press delete if the clock unmounts mid-press.
+  React.useEffect(() => {
+    return () => {
+      if (pressTimeoutRef.current) clearTimeout(pressTimeoutRef.current);
+      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+    };
+  }, []);
+
   const handleMouseDown = (
     task: Task,
     e: React.MouseEvent<SVGPathElement, MouseEvent>
@@ -46,6 +54,10 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
       setDeleteProgress(100);
       onDeleteTask(task);
       setIsDeleting(false);
+      // The deleted arc is gone, so it will never fire onMouseLeave.
+      // Clear the tooltip here instead of leaving it stuck on screen.
+      setHoveredTask(null);
+      setHoverPosition(null);
     }, 3000);
   };
 
@@ -171,6 +183,8 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
             onMouseLeave={() => {
               setHoveredTask(null);
               setHoverPosition(null);
+              // Moving off the arc cancels the long-press, like letting go.
+              handleMouseUp();
             }}
             onMouseDown={(e) => handleMouseDown(task, e)}
             onMouseUp={handleMouseUp}
