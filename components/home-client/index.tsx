@@ -82,6 +82,11 @@ export default function HomeClient() {
     sonner(`Deleted task: '${taskToDelete.task}'`, { duration: 5000 });
   };
 
+  const closeForm = () => {
+    setIsFormVisible(false);
+    form.clearErrors();
+  };
+
   function onSubmit(data: z.infer<typeof AddTaskFormSchema>) {
     // Local-time dates for today; an end before the start (e.g. 22:00 to
     // 01:00) means the task crosses midnight and ends on the next day.
@@ -124,14 +129,20 @@ export default function HomeClient() {
           }`}
         >
           {isFormVisible && (
-            <div className="px-4 py-4 dark:border-none border border-slate-200 w-[24rem] rounded-2xl backdrop-blur-md dark:bg-black/10 bg-white/10 shadow-lg">
-              <div className="dark:text-white/80 text-dark hover:dark:text-white text-dark cursor-pointer transition-colors duration-200">
-                <p
-                  onClick={() => setIsFormVisible(!isFormVisible)}
-                  className="underline text-right text-xs"
+            <div
+              // Escape closes the form, like most pop-up panels.
+              onKeyDown={(event) => event.key === "Escape" && closeForm()}
+              className="px-4 py-4 dark:border-none border border-slate-200 w-[24rem] rounded-2xl backdrop-blur-md dark:bg-black/10 bg-white/10 shadow-lg"
+            >
+              <div className="flex justify-end dark:text-white/80 text-dark hover:dark:text-white text-dark cursor-pointer transition-colors duration-200">
+                {/* A real button, so it works with Tab and Enter too. */}
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="underline text-xs"
                 >
                   Hide
-                </p>
+                </button>
               </div>
               <Form {...form}>
                 <form
@@ -150,6 +161,8 @@ export default function HomeClient() {
                           <Input
                             className="w-full bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark placeholder-white/50 focus:border-white/50 transition-colors duration-200"
                             placeholder="Enter a new task"
+                            // Ready to type as soon as the form opens.
+                            autoFocus
                             {...field}
                           />
                         </FormControl>
@@ -252,7 +265,8 @@ export default function HomeClient() {
         {!isFormVisible && (
           <MovingBorderButton
             borderRadius="2rem"
-            onClick={() => setIsFormVisible(!isFormVisible)}
+            onClick={() => setIsFormVisible(true)}
+            aria-label="Add task"
             className="flex z-[100] bg-white/10 hover:bg-white/20 dark:bg-transparent dark:text-white text-dark transition-colors duration-200"
           >
             <AlarmClockPlus size={20} />
