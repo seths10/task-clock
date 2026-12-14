@@ -147,8 +147,8 @@ const Clock: React.FC<ClockProps> = ({
               y1={size / 2}
               x2={lineEnd.x}
               y2={lineEnd.y}
-              stroke={isDarkMode ? "#2dd4bf" : "#0d9488"}
-              strokeOpacity={i % 6 === 0 ? 0.75 : 0.45}
+              stroke={isDarkMode ? "#e5e5e5" : "#404040"}
+              strokeOpacity={i % 6 === 0 ? 0.6 : 0.35}
               strokeWidth={0.75}
               strokeDasharray="4 4"
             />
