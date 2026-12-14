@@ -87,6 +87,14 @@ export default function HomeClient() {
     form.clearErrors();
   };
 
+  const toggleColorInput = () => {
+    // Showing the picker starts it on a real colour, so the colour you see is
+    // the one the task gets. Hiding it clears the choice, so a random colour
+    // is used instead.
+    form.setValue("color", showColorInput ? undefined : generateRandomColor());
+    setShowColorInput(!showColorInput);
+  };
+
   function onSubmit(data: z.infer<typeof AddTaskFormSchema>) {
     // Local-time dates for today; an end before the start (e.g. 22:00 to
     // 01:00) means the task crosses midnight and ends on the next day.
@@ -111,6 +119,7 @@ export default function HomeClient() {
     });
 
     form.reset();
+    setShowColorInput(false);
   }
 
   return (
@@ -214,7 +223,7 @@ export default function HomeClient() {
                   <Button
                     type="button"
                     variant="link"
-                    onClick={() => setShowColorInput(!showColorInput)}
+                    onClick={toggleColorInput}
                     className="flex items-center gap-2 float-right dark:text-white/80 text-dark hover:dark:text-white text-dark transition-colors duration-200"
                   >
                     {showColorInput ? (
