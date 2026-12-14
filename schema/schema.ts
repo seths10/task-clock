@@ -4,11 +4,18 @@ import { z } from "zod";
 const TIME_FORMAT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const AddTaskFormSchema = z.object({
-  task: z.string().min(2, {
+  // trim() so a name made only of spaces doesn't count as a task.
+  task: z.string().trim().min(2, {
     message: "Task must be at least 2 characters.",
   }),
-  startTime: z.string().regex(TIME_FORMAT, { message: "Enter a valid time" }),
-  endTime: z.string().regex(TIME_FORMAT, { message: "Enter a valid time" }),
+  startTime: z
+    .string()
+    .min(1, { message: "Pick a start time" })
+    .regex(TIME_FORMAT, { message: "Enter a valid time" }),
+  endTime: z
+    .string()
+    .min(1, { message: "Pick an end time" })
+    .regex(TIME_FORMAT, { message: "Enter a valid time" }),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, {
     message: "Invalid color format. Use #RRGGBB",
   }).optional(),

@@ -149,7 +149,6 @@ export default function HomeClient() {
                         <FormControl>
                           <Input
                             className="w-full bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark placeholder-white/50 focus:border-white/50 transition-colors duration-200"
-                            required
                             placeholder="Enter a new task"
                             {...field}
                           />
@@ -169,7 +168,6 @@ export default function HomeClient() {
                           </FormLabel>
                           <FormControl>
                             <Input
-                              required
                               type="time"
                               className="bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark focus:border-white/50 transition-colors duration-200"
                               {...field}
@@ -189,7 +187,6 @@ export default function HomeClient() {
                           </FormLabel>
                           <FormControl>
                             <Input
-                              required
                               type="time"
                               className="bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark focus:border-white/50 transition-colors duration-200"
                               {...field}
