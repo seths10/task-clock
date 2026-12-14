@@ -27,6 +27,7 @@ import {
 import { AddTaskFormSchema } from "@/schema/schema";
 import { Task } from "@/types";
 import { generateRandomColor, get12HourTimeFrom24HourTime } from "@/lib/utils";
+import { toTaskTimes } from "@/lib/task-time";
 import { Clock as ClockIcon } from "lucide-react";
 import { TextEffect } from "@/components/ui/text-effect";
 import Clock from "@/components/model/Clock";
@@ -82,19 +83,9 @@ export default function HomeClient() {
   };
 
   function onSubmit(data: z.infer<typeof AddTaskFormSchema>) {
-    const parseTime = (timeString: string) => {
-      const [hours, minutes] = timeString.split(":").map(Number);
-      return new Date(new Date().setHours(hours, minutes, 0, 0));
-    };
-
-    const startTime = parseTime(data.startTime);
-    const endTime = parseTime(data.endTime);
-
-    // If the end is earlier than the start (e.g. 22:00 to 01:00), the task
-    // crosses midnight, so it ends on the next day.
-    if (endTime < startTime) {
-      endTime.setDate(endTime.getDate() + 1);
-    }
+    // Local-time dates for today; an end before the start (e.g. 22:00 to
+    // 01:00) means the task crosses midnight and ends on the next day.
+    const { startTime, endTime } = toTaskTimes(data.startTime, data.endTime);
 
     const newTask: Task = {
       id: crypto.randomUUID(),
