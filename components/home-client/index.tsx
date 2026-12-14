@@ -27,7 +27,7 @@ import {
 import { AddTaskFormSchema } from "@/schema/schema";
 import { Task } from "@/types";
 import { generateRandomColor } from "@/lib/utils";
-import { formatTaskTime, toTaskTimes } from "@/lib/task-time";
+import { endsNextDay, formatTaskTime, toTaskTimes } from "@/lib/task-time";
 import { Clock as ClockIcon } from "lucide-react";
 import { TextEffect } from "@/components/ui/text-effect";
 import Clock from "@/components/model/Clock";
@@ -82,6 +82,10 @@ export default function HomeClient() {
     sonner(`Deleted task: '${taskToDelete.task}'`, { duration: 5000 });
   };
 
+  // Re-renders as the times change, so the overnight hint updates live.
+  const [startTimeValue, endTimeValue] = form.watch(["startTime", "endTime"]);
+  const isOvernight = endsNextDay(startTimeValue, endTimeValue);
+
   const closeForm = () => {
     setIsFormVisible(false);
     form.clearErrors();
@@ -99,6 +103,7 @@ export default function HomeClient() {
     // Local-time dates for today; an end before the start (e.g. 22:00 to
     // 01:00) means the task crosses midnight and ends on the next day.
     const { startTime, endTime } = toTaskTimes(data.startTime, data.endTime);
+    const nextDay = endsNextDay(data.startTime, data.endTime);
 
     const newTask: Task = {
       id: crypto.randomUUID(),
@@ -114,7 +119,7 @@ export default function HomeClient() {
     sonner.message("Task Added", {
       description: `'${data.task}' scheduled from ${formatTaskTime(
         startTime
-      )} to ${formatTaskTime(endTime)}`,
+      )} to ${formatTaskTime(endTime)}${nextDay ? " (next day)" : ""}`,
       duration: 5000,
     });
 
@@ -219,6 +224,12 @@ export default function HomeClient() {
                       )}
                     />
                   </div>
+
+                  {isOvernight && (
+                    <p className="text-xs dark:text-white/60 text-black/60">
+                      Ends the next day
+                    </p>
+                  )}
 
                   <Button
                     type="button"
