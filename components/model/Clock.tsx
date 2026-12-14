@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Task, ClockProps } from "@/types";
+import { getAngle, getCoordinatesForAngle } from "@/lib/clock-math";
 
 const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -55,23 +56,17 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
     }
   };
 
-  const getAngle = (time: Date): number => {
-    const hours = time.getHours();
-    const minutes = time.getMinutes();
-    return ((hours + minutes / 60) / 24) * 360;
-  };
-
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  const getCoordinatesForAngle = (angle: number, radius: number) => {
-    const x = size / 2 + radius * Math.cos((angle - 90) * (Math.PI / 180));
-    const y = size / 2 + radius * Math.sin((angle - 90) * (Math.PI / 180));
-    return { x, y };
-  };
-
+  const center = size / 2;
   const currentAngle = getAngle(currentTime);
+  const currentHand = getCoordinatesForAngle(
+    currentAngle,
+    size / 2 - 30,
+    center
+  );
 
   return (
     <svg
@@ -94,13 +89,13 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         const hour = i === 0 ? 12 : i > 12 ? i - 12 : i;
         const ampm = i < 12 ? "AM" : "PM";
         const isMainHour = i === 12 || i === 0;
-        let { x, y } = getCoordinatesForAngle(i * 15, size / 2 + 5);
+        let { x, y } = getCoordinatesForAngle(i * 15, size / 2 + 5, center);
 
         if (i === 0) {
           y += 15;
         }
 
-        const lineEnd = getCoordinatesForAngle(i * 15, size / 2 - 30);
+        const lineEnd = getCoordinatesForAngle(i * 15, size / 2 - 30, center);
         return (
           <g key={i}>
             <line
@@ -141,8 +136,8 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         const radius = size / 2 - 20;
         const largeArcFlag = endAngle - startAngle <= 180 ? 0 : 1;
 
-        const start = getCoordinatesForAngle(startAngle, radius);
-        const end = getCoordinatesForAngle(endAngle, radius);
+        const start = getCoordinatesForAngle(startAngle, radius, center);
+        const end = getCoordinatesForAngle(endAngle, radius, center);
 
         const isHovered = hoveredTask === task;
 
@@ -178,8 +173,8 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
       <line
         x1={size / 2}
         y1={size / 2}
-        x2={getCoordinatesForAngle(currentAngle, size / 2 - 30).x}
-        y2={getCoordinatesForAngle(currentAngle, size / 2 - 30).y}
+        x2={currentHand.x}
+        y2={currentHand.y}
         stroke="teal"
         strokeWidth="0.5"
       />
@@ -200,7 +195,8 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
                   const startAngle = getAngle(hoveredTask.startTime);
                   const start = getCoordinatesForAngle(
                     startAngle,
-                    size / 2 - 20
+                    size / 2 - 20,
+                    center
                   );
 
                   return (
