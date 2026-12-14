@@ -75,6 +75,17 @@ describe.each(ZONES)("in %s", (zone) => {
   });
 });
 
+describe("formatTaskTime", () => {
+  const at = (time: string) => timeOnDay(time, new Date(2026, 11, 14));
+
+  it("zero-pads minutes and shows midnight and noon as 12", () => {
+    expect(formatTaskTime(at("09:05"), "en-US")).toBe("9:05 AM");
+    expect(formatTaskTime(at("00:30"), "en-US")).toBe("12:30 AM");
+    expect(formatTaskTime(at("12:45"), "en-US")).toBe("12:45 PM");
+    expect(formatTaskTime(at("23:59"), "en-US")).toBe("11:59 PM");
+  });
+});
+
 describe("toTaskTimes", () => {
   it("keeps a normal task on the same day", () => {
     const now = new Date(2026, 11, 14, 8, 0);

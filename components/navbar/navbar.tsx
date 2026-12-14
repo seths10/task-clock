@@ -27,9 +27,12 @@ export default function Navbar() {
   const day = currentTime.getDate() - 1;
   const month = currentTime.getMonth();
 
+  // The viewer's local time, with their time zone name (e.g. "02:30 PM GMT")
+  // so it's clear which zone the clock and tasks are shown in.
   const formattedTime = currentTime.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
+    timeZoneName: "short",
   });
 
   React.useEffect(() => {

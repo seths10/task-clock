@@ -26,8 +26,8 @@ import {
 } from "lucide-react";
 import { AddTaskFormSchema } from "@/schema/schema";
 import { Task } from "@/types";
-import { generateRandomColor, get12HourTimeFrom24HourTime } from "@/lib/utils";
-import { toTaskTimes } from "@/lib/task-time";
+import { generateRandomColor } from "@/lib/utils";
+import { formatTaskTime, toTaskTimes } from "@/lib/task-time";
 import { Clock as ClockIcon } from "lucide-react";
 import { TextEffect } from "@/components/ui/text-effect";
 import Clock from "@/components/model/Clock";
@@ -99,9 +99,9 @@ export default function HomeClient() {
     localStorage.setItem("tasks", JSON.stringify([...tasks, newTask]));
 
     sonner.message("Task Added", {
-      description: `'${data.task}' scheduled from ${get12HourTimeFrom24HourTime(
-        data.startTime
-      )} to ${get12HourTimeFrom24HourTime(data.endTime)}`,
+      description: `'${data.task}' scheduled from ${formatTaskTime(
+        startTime
+      )} to ${formatTaskTime(endTime)}`,
       duration: 5000,
     });
 
@@ -289,10 +289,7 @@ export default function HomeClient() {
                   <div>
                     <div className="flex items-center gap-1">
                       <p className="dark:text-white text-dark text-sm font-medium">
-                        {task.startTime.toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatTaskTime(task.startTime)}
                       </p>
                     </div>
                     <p className="dark:text-white/40 text-dark text-sm">

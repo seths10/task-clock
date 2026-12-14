@@ -8,6 +8,7 @@ import {
   getCoordinatesForAngle,
   getLargeArcFlag,
 } from "@/lib/clock-math";
+import { formatTaskTime } from "@/lib/task-time";
 
 const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
@@ -77,10 +78,6 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
       setDeleteProgress(0);
       clearInterval(progressIntervalRef.current!);
     }
-  };
-
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   const center = size / 2;
@@ -308,7 +305,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
                     fill="#ccc"
                     fontSize="14"
                   >
-                    {formatTime(hoveredTask.startTime)}
+                    {formatTaskTime(hoveredTask.startTime)}
                   </text>
 
                   <text
@@ -340,7 +337,7 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
                     fill="#ccc"
                     fontSize="14"
                   >
-                    {formatTime(hoveredTask.endTime)}
+                    {formatTaskTime(hoveredTask.endTime)}
                   </text>
 
                   <text
