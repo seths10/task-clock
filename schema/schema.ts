@@ -25,3 +25,5 @@ export const AddTaskFormSchema = z.object({
   message: "End time must be different from start time",
   path: ["endTime"], // This will associate the error with the endTime field
 });
+
+export type AddTaskValues = z.infer<typeof AddTaskFormSchema>;

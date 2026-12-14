@@ -1,52 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Button as MovingBorderButton } from "@/components/ui/moving-border";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { toast as sonner } from "sonner";
-import {
-  AlarmClockPlus,
-  Binary,
-  EyeOff,
-  Info,
-  MoveUpRight,
-  Palette,
-} from "lucide-react";
-import { AddTaskFormSchema } from "@/schema/schema";
-import { Task } from "@/types";
+import { AlarmClockPlus, Binary, Info, MoveUpRight } from "lucide-react";
+import { AddTaskValues } from "@/schema/schema";
+import { Task, TimeSlot } from "@/types";
 import { generateRandomColor } from "@/lib/utils";
 import { endsNextDay, formatTaskTime, toTaskTimes } from "@/lib/task-time";
 import { Clock as ClockIcon } from "lucide-react";
 import { TextEffect } from "@/components/ui/text-effect";
 import Clock from "@/components/model/Clock";
 import Navbar from "@/components/navbar/navbar";
+import { AddTaskPanel } from "@/components/add-task/add-task-panel";
 
 export default function HomeClient() {
   const [tasks, setTasks] = React.useState<Task[]>([]);
-  const [isFormVisible, setIsFormVisible] = React.useState(false);
-  const [showColorInput, setShowColorInput] = React.useState(false);
-
-  const form = useForm<z.infer<typeof AddTaskFormSchema>>({
-    resolver: zodResolver(AddTaskFormSchema),
-    defaultValues: {
-      task: "",
-      startTime: "",
-      endTime: "",
-      color: undefined,
-    },
-  });
+  const [isPanelOpen, setIsPanelOpen] = React.useState(false);
+  // The slot being added: picked on the clock, then edited in the panel.
+  const [draftSlot, setDraftSlot] = React.useState<TimeSlot | null>(null);
 
   React.useEffect(() => {
     if (typeof window !== "undefined") {
@@ -82,24 +54,13 @@ export default function HomeClient() {
     sonner(`Deleted task: '${taskToDelete.task}'`, { duration: 5000 });
   };
 
-  // Re-renders as the times change, so the overnight hint updates live.
-  const [startTimeValue, endTimeValue] = form.watch(["startTime", "endTime"]);
-  const isOvernight = endsNextDay(startTimeValue, endTimeValue);
-
-  const closeForm = () => {
-    setIsFormVisible(false);
-    form.clearErrors();
+  // Called by the clock when a slot has been picked on the dial.
+  const onSelectSlot = (slot: TimeSlot) => {
+    setDraftSlot(slot);
+    setIsPanelOpen(true);
   };
 
-  const toggleColorInput = () => {
-    // Showing the picker starts it on a real colour, so the colour you see is
-    // the one the task gets. Hiding it clears the choice, so a random colour
-    // is used instead.
-    form.setValue("color", showColorInput ? undefined : generateRandomColor());
-    setShowColorInput(!showColorInput);
-  };
-
-  function onSubmit(data: z.infer<typeof AddTaskFormSchema>) {
+  function onAddTask(data: AddTaskValues) {
     // Local-time dates for today; an end before the start (e.g. 22:00 to
     // 01:00) means the task crosses midnight and ends on the next day.
     const { startTime, endTime } = toTaskTimes(data.startTime, data.endTime);
@@ -123,11 +84,7 @@ export default function HomeClient() {
       duration: 5000,
     });
 
-    // Start fresh next time: clear the fields and the colour picker, and
-    // close the form, since the toast and the clock show the new task.
-    form.reset();
-    setShowColorInput(false);
-    setIsFormVisible(false);
+    setIsPanelOpen(false);
   }
 
   return (
@@ -137,164 +94,25 @@ export default function HomeClient() {
         <Clock tasks={tasks} size={600} onDeleteTask={onDeleteTask} />
       </div>
 
-      <div className="absolute bottom-5 right-10 overflow-hidden">
-        <div
-          className={`transition-all duration-300 ease-in-out ${
-            isFormVisible
-              ? "opacity-100 scale-100"
-              : "opacity-0 scale-95 pointer-events-none"
-          }`}
-        >
-          {isFormVisible && (
-            <div
-              // Escape closes the form, like most pop-up panels.
-              onKeyDown={(event) => event.key === "Escape" && closeForm()}
-              className="px-4 py-4 dark:border-none border border-slate-200 w-[24rem] rounded-2xl backdrop-blur-md dark:bg-black/10 bg-white/10 shadow-lg"
+      <div className="absolute bottom-5 right-10">
+        <AddTaskPanel
+          open={isPanelOpen}
+          onOpenChange={setIsPanelOpen}
+          initialTimes={draftSlot}
+          onTimesChange={setDraftSlot}
+          onAdd={onAddTask}
+          trigger={
+            <MovingBorderButton
+              borderRadius="2rem"
+              // Opened from the + button, so no slot is picked yet.
+              onClick={() => setDraftSlot(null)}
+              aria-label="Add task"
+              className="flex z-[100] bg-white/10 hover:bg-white/20 dark:bg-transparent dark:text-white text-dark transition-colors duration-200"
             >
-              <div className="flex justify-end dark:text-white/80 text-dark hover:dark:text-white text-dark cursor-pointer transition-colors duration-200">
-                {/* A real button, so it works with Tab and Enter too. */}
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  className="underline text-xs"
-                >
-                  Hide
-                </button>
-              </div>
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="w-full space-y-4"
-                >
-                  <FormField
-                    control={form.control}
-                    name="task"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="dark:text-white/80 text-dark">
-                          Task
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            className="w-full bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark placeholder:text-black/40 dark:placeholder:text-white/50 focus:border-white/50 transition-colors duration-200"
-                            placeholder="Enter a new task"
-                            // Ready to type as soon as the form opens.
-                            autoFocus
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage className="text-red-600 dark:text-red-300" />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="flex space-x-4">
-                    <FormField
-                      control={form.control}
-                      name="startTime"
-                      render={({ field }) => (
-                        <FormItem className="w-1/2">
-                          <FormLabel className="dark:text-white/80 text-dark">
-                            Start Time
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="time"
-                              className="bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark focus:border-white/50 transition-colors duration-200"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-red-600 dark:text-red-300" />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="endTime"
-                      render={({ field }) => (
-                        <FormItem className="w-1/2">
-                          <FormLabel className="dark:text-white/80 text-dark">
-                            End Time
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="time"
-                              className="bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark focus:border-white/50 transition-colors duration-200"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-red-600 dark:text-red-300" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {isOvernight && (
-                    <p className="text-xs dark:text-white/60 text-black/60">
-                      Ends the next day
-                    </p>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="link"
-                    onClick={toggleColorInput}
-                    className="flex items-center gap-2 float-right dark:text-white/80 text-dark hover:dark:text-white text-dark transition-colors duration-200"
-                  >
-                    {showColorInput ? (
-                      <EyeOff size={20} className="dark:text-white text-dark" />
-                    ) : (
-                      <Palette
-                        size={20}
-                        className="dark:text-white text-dark"
-                      />
-                    )}
-                    {showColorInput ? "Hide Color Input" : "Assign Color"}
-                  </Button>
-
-                  {showColorInput && (
-                    <FormField
-                      control={form.control}
-                      name="color"
-                      render={({ field }) => (
-                        <FormItem className="w-full">
-                          <FormLabel className="dark:text-white/80 text-dark">
-                            Color (optional)
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="color"
-                              {...field}
-                              className="h-10 cursor-pointer bg-transparent dark:border-white/20 border-black/30 rounded-md overflow-hidden"
-                            />
-                          </FormControl>
-                          <FormMessage className="text-red-600 dark:text-red-300" />
-                        </FormItem>
-                      )}
-                    />
-                  )}
-
-                  <Button
-                    type="submit"
-                    className="w-full dark:bg-white/20 bg-gray-200 border border-black/10 hover:bg-gray-300 dark:hover:bg-white/30 dark:text-white text-dark transition-colors duration-200"
-                  >
-                    Add Task
-                  </Button>
-                </form>
-              </Form>
-            </div>
-          )}
-        </div>
-
-        {!isFormVisible && (
-          <MovingBorderButton
-            borderRadius="2rem"
-            onClick={() => setIsFormVisible(true)}
-            aria-label="Add task"
-            className="flex z-[100] bg-white/10 hover:bg-white/20 dark:bg-transparent dark:text-white text-dark transition-colors duration-200"
-          >
-            <AlarmClockPlus size={20} />
-          </MovingBorderButton>
-        )}
+              <AlarmClockPlus size={20} />
+            </MovingBorderButton>
+          }
+        />
       </div>
 
       <div className="absolute left-5 top-1/2 transform -translate-y-1/2 w-60">

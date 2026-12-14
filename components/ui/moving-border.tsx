@@ -10,27 +10,36 @@ import {
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
-export function Button({
-  borderRadius = "1.75rem",
-  children,
-  as: Component = "button",
-  containerClassName,
-  borderClassName,
-  duration,
-  className,
-  ...otherProps
-}: {
-  borderRadius?: string;
-  children: React.ReactNode;
-  as?: any;
-  containerClassName?: string;
-  borderClassName?: string;
-  duration?: number;
-  className?: string;
-  [key: string]: any;
-}) {
+// forwardRef so the button can be a Radix Dialog trigger (Radix needs the
+// element to give focus back to when the dialog closes).
+export const Button = React.forwardRef<
+  HTMLElement,
+  {
+    borderRadius?: string;
+    children: React.ReactNode;
+    as?: any;
+    containerClassName?: string;
+    borderClassName?: string;
+    duration?: number;
+    className?: string;
+    [key: string]: any;
+  }
+>(function Button(
+  {
+    borderRadius = "1.75rem",
+    children,
+    as: Component = "button",
+    containerClassName,
+    borderClassName,
+    duration,
+    className,
+    ...otherProps
+  },
+  ref
+) {
   return (
     <Component
+      ref={ref}
       className={cn(
         "bg-transparent relative text-xl h-14 w-14 p-[1px] overflow-hidden ",
         containerClassName
@@ -67,7 +76,7 @@ export function Button({
       </div>
     </Component>
   );
-}
+});
 
 export const MovingBorder = ({
   children,
