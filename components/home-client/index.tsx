@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { AddTaskFormSchema } from "@/schema/schema";
 import { Task } from "@/types";
-import { get12HourTimeFrom24HourTime } from "@/lib/utils";
+import { generateRandomColor, get12HourTimeFrom24HourTime } from "@/lib/utils";
 import { Clock as ClockIcon } from "lucide-react";
 import { TextEffect } from "@/components/ui/text-effect";
 import Clock from "@/components/model/Clock";
@@ -82,10 +82,6 @@ export default function HomeClient() {
     const parseTime = (timeString: string) => {
       const [hours, minutes] = timeString.split(":").map(Number);
       return new Date(new Date().setHours(hours, minutes, 0, 0));
-    };
-
-    const generateRandomColor = () => {
-      return "#" + Math.floor(Math.random() * 16777215).toString(16);
     };
 
     const newTask: Task = {

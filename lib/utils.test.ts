@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { get12HourTimeFrom24HourTime } from "@/lib/utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { generateRandomColor, get12HourTimeFrom24HourTime } from "@/lib/utils";
 
 describe("get12HourTimeFrom24HourTime", () => {
   it("zero-pads single-digit minutes", () => {
@@ -14,5 +14,30 @@ describe("get12HourTimeFrom24HourTime", () => {
 
   it("handles the last minute of the day", () => {
     expect(get12HourTimeFrom24HourTime("23:59")).toBe("11:59 PM");
+  });
+});
+
+describe("generateRandomColor", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("pads small values to six hex digits", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(generateRandomColor()).toBe("#000000");
+
+    vi.spyOn(Math, "random").mockReturnValue(0xabc / 0x1000000);
+    expect(generateRandomColor()).toBe("#000abc");
+  });
+
+  it("can reach the brightest colour, #ffffff", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99999999);
+    expect(generateRandomColor()).toBe("#ffffff");
+  });
+
+  it("always matches the #RRGGBB format the form expects", () => {
+    for (let i = 0; i < 1000; i++) {
+      expect(generateRandomColor()).toMatch(/^#[0-9a-f]{6}$/);
+    }
   });
 });
