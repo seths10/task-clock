@@ -176,14 +176,14 @@ export default function HomeClient() {
                         </FormLabel>
                         <FormControl>
                           <Input
-                            className="w-full bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark placeholder-white/50 focus:border-white/50 transition-colors duration-200"
+                            className="w-full bg-white/10 dark:border-white/20 border-black/30 dark:text-white text-dark placeholder:text-black/40 dark:placeholder:text-white/50 focus:border-white/50 transition-colors duration-200"
                             placeholder="Enter a new task"
                             // Ready to type as soon as the form opens.
                             autoFocus
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="text-red-300" />
+                        <FormMessage className="text-red-600 dark:text-red-300" />
                       </FormItem>
                     )}
                   />
@@ -203,7 +203,7 @@ export default function HomeClient() {
                               {...field}
                             />
                           </FormControl>
-                          <FormMessage className="text-red-300" />
+                          <FormMessage className="text-red-600 dark:text-red-300" />
                         </FormItem>
                       )}
                     />
@@ -222,7 +222,7 @@ export default function HomeClient() {
                               {...field}
                             />
                           </FormControl>
-                          <FormMessage className="text-red-300" />
+                          <FormMessage className="text-red-600 dark:text-red-300" />
                         </FormItem>
                       )}
                     />
@@ -267,7 +267,7 @@ export default function HomeClient() {
                               className="h-10 cursor-pointer bg-transparent dark:border-white/20 border-black/30 rounded-md overflow-hidden"
                             />
                           </FormControl>
-                          <FormMessage className="text-red-300" />
+                          <FormMessage className="text-red-600 dark:text-red-300" />
                         </FormItem>
                       )}
                     />
@@ -275,7 +275,7 @@ export default function HomeClient() {
 
                   <Button
                     type="submit"
-                    className="w-full dark:bg-white/20 bg-gray-200 border border-black/10 hover:bg-gray-300 hover:dark:bg-white/80 dark:text-white text-dark transition-colors duration-200"
+                    className="w-full dark:bg-white/20 bg-gray-200 border border-black/10 hover:bg-gray-300 dark:hover:bg-white/30 dark:text-white text-dark transition-colors duration-200"
                   >
                     Add Task
                   </Button>
