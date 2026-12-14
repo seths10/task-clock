@@ -72,8 +72,10 @@ The tests cover the pure logic behind the app:
 
 - `lib/clock-math.test.ts`: turning a time into an angle on the 24-hour dial,
   an angle into x/y coordinates, and drawing arcs that cross midnight
-- `lib/utils.test.ts`: the 12-hour time formatter and the random colour
-  generator
+- `lib/task-time.test.ts`: turning the form's "HH:MM" times into local dates,
+  overnight tasks and time formatting, checked in several time zones (the
+  tests run in Asia/Kolkata, UTC+5:30, so code that used UTC by mistake fails)
+- `lib/utils.test.ts`: the random colour generator
 - `schema/schema.test.ts`: the Zod rules for the add-task form
 
 GitHub Actions runs lint, type-check, tests and build on every push to
@@ -88,7 +90,8 @@ components/model/Clock  The SVG clock face, task arcs and long-press delete
 components/navbar       Date, time and theme toggle
 components/ui           shadcn/ui building blocks
 lib/clock-math.ts       Pure angle and coordinate maths for the dial
-lib/utils.ts            Time formatting and colour helpers
+lib/task-time.ts        Local-time parsing and formatting for task times
+lib/utils.ts            Date-name and colour helpers
 schema/schema.ts        Zod schema for the add-task form
 types/                  Shared TypeScript types
 ```
