@@ -120,7 +120,3 @@ lib/utils.ts            Date-name and colour helpers
 schema/schema.ts        Zod schema for the add-task panel
 types/                  Shared TypeScript types
 ```
-
-## License
-
-[MIT](./LICENSE)
