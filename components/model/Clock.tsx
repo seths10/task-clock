@@ -89,9 +89,11 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   );
 
   return (
+    // overflow-visible lets the 6AM/6PM labels, which sit just outside the
+    // viewBox, show without making the SVG 500px wider than the clock.
     <svg
-      className="pt-6"
-      width={size + 500}
+      className="pt-6 overflow-visible"
+      width={size}
       height={size}
       viewBox={`0 0 ${size} ${size + 25}`}
     >
