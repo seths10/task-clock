@@ -17,7 +17,6 @@ import { AddTaskPanel } from "@/components/add-task/add-task-panel";
 export default function HomeClient() {
   const [tasks, setTasks] = React.useState<Task[]>([]);
   const [isPanelOpen, setIsPanelOpen] = React.useState(false);
-  // The slot being added: picked on the clock, then edited in the panel.
   const [draftSlot, setDraftSlot] = React.useState<TimeSlot | null>(null);
 
   React.useEffect(() => {
@@ -28,7 +27,7 @@ export default function HomeClient() {
           const parsedTasks = JSON.parse(storedTasks);
           const validatedTasks: Task[] = parsedTasks.map((task: any) => ({
             ...task,
-            // Tasks saved before ids existed don't have one, so add it here.
+            // Older saved tasks have no id.
             id: typeof task.id === "string" ? task.id : crypto.randomUUID(),
             startTime: new Date(task.startTime),
             endTime: new Date(task.endTime),
@@ -54,15 +53,12 @@ export default function HomeClient() {
     sonner(`Deleted task: '${taskToDelete.task}'`, { duration: 5000 });
   };
 
-  // Called by the clock when a slot has been picked on the dial.
   const onSelectSlot = (slot: TimeSlot) => {
     setDraftSlot(slot);
     setIsPanelOpen(true);
   };
 
   function onAddTask(data: AddTaskValues) {
-    // Local-time dates for today; an end before the start (e.g. 22:00 to
-    // 01:00) means the task crosses midnight and ends on the next day.
     const { startTime, endTime } = toTaskTimes(data.startTime, data.endTime);
     const nextDay = endsNextDay(data.startTime, data.endTime);
 
@@ -88,9 +84,7 @@ export default function HomeClient() {
   }
 
   return (
-    // Below the xl breakpoint the page is one scrolling column (navbar, clock,
-    // timeline, footer). From xl up, the timeline and footer sit beside the
-    // clock, as on a laptop or desktop.
+    // One column below xl; timeline and footer beside the clock from xl up.
     <div className="absolute top-0 z-[-2] min-h-screen w-full xl:h-screen bg-[#e6e5e5] dark:bg-[#000000] dark:bg-[radial-gradient(#ffffff33_0.5px,#09090b_1px)] dark:bg-[size:30px_30px]">
       <Navbar />
       <div className="flex justify-center items-center w-full px-4 pt-24 xl:px-0 xl:pt-[5rem] xl:h-full">
@@ -113,7 +107,6 @@ export default function HomeClient() {
           trigger={
             <MovingBorderButton
               borderRadius="2rem"
-              // Opened from the + button, so no slot is picked yet.
               onClick={() => setDraftSlot(null)}
               aria-label="Add task"
               className="flex z-[100] bg-white/10 hover:bg-white/20 dark:bg-transparent dark:text-white text-dark transition-colors duration-200"
@@ -175,8 +168,7 @@ export default function HomeClient() {
       <div className="flex items-center gap-2 px-5 pt-8 pb-24 overflow-hidden xl:absolute xl:bottom-5 xl:left-5 xl:p-0">
         <Info size={20} className="dark:text-white text-dark" />
         <div className="flex flex-col gap-1">
-          {/* Not flex: each word is its own span, and a flex row can't wrap
-              them onto a second line on small screens. */}
+          {/* Not flex, so the words can wrap. */}
           <TextEffect
             per="word"
             className="text-xs dark:text-white/80 text-dark"

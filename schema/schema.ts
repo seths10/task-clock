@@ -1,10 +1,9 @@
 import { z } from "zod";
 
-// "HH:MM" on a 24-hour clock, which is what <input type="time"> produces.
+// "HH:MM", 24-hour.
 const TIME_FORMAT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const AddTaskFormSchema = z.object({
-  // trim() so a name made only of spaces doesn't count as a task.
   task: z.string().trim().min(2, {
     message: "Task must be at least 2 characters.",
   }),
@@ -20,8 +19,7 @@ export const AddTaskFormSchema = z.object({
     message: "Invalid color format. Use #RRGGBB",
   }).optional(),
 }).refine((data) => data.startTime !== data.endTime, {
-  // An end time earlier than the start time is allowed: the task crosses
-  // midnight (e.g. 22:00 to 01:00) and is drawn around the 24-hour dial.
+  // end < start is allowed: the task crosses midnight.
   message: "End time must be different from start time",
   path: ["endTime"], // This will associate the error with the endTime field
 });

@@ -19,10 +19,7 @@ type ColorSwatchesProps = {
   onChange: (value: string) => void;
 };
 
-// A row of colour dots. They're real radio buttons (hidden with sr-only and
-// drawn as dots), so Tab reaches the group and the arrow keys move between
-// colours for free. The last dot opens the browser's colour picker for any
-// other colour.
+// Real radio inputs drawn as dots, so keyboard support comes for free.
 export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
   const isCustom = !TASK_COLORS.some((color) => color.value === value);
 

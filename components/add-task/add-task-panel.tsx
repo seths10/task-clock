@@ -31,20 +31,14 @@ import { ColorSwatches, randomTaskColor } from "./color-swatches";
 type AddTaskPanelProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  // Times picked on the clock. When null (opened with the + button), the
-  // panel suggests the next quarter hour, for one hour.
+  // From the clock, or null to suggest the next quarter hour.
   initialTimes: TimeSlot | null;
-  // Called whenever the times change, so the clock can preview the slot.
   onTimesChange: (times: TimeSlot) => void;
   onAdd: (values: AddTaskValues) => void;
-  // The button that opens the panel. Radix gives focus back to it on close.
   trigger: React.ReactNode;
 };
 
-// The add-task panel. It's a Radix dialog, which gives us Escape to close,
-// closing on a click outside, keeping Tab inside the panel and returning focus
-// afterwards. It sits in the bottom-right corner on desktop (where the old form
-// was, so the clock stays visible) and slides up as a bottom sheet on phones.
+// Bottom sheet on phones, corner card on desktop.
 export function AddTaskPanel({
   open,
   onOpenChange,
@@ -71,7 +65,7 @@ export function AddTaskPanel({
               <X size={18} />
             </DialogPrimitive.Close>
           </div>
-          {/* Only mounted while open, so every opening starts a fresh form. */}
+          {/* Mounted only while open, so each opening starts fresh. */}
           <AddTaskForm {...formProps} />
         </DialogPrimitive.Content>
       </DialogPortal>
@@ -84,8 +78,7 @@ function AddTaskForm({
   onTimesChange,
   onAdd,
 }: Omit<AddTaskPanelProps, "open" | "onOpenChange" | "trigger">) {
-  // Worked out once when the form mounts (useState's lazy initial value), so
-  // the suggested times and colour don't change on every render.
+  // Lazy init so the defaults don't change on re-render.
   const [defaultValues] = React.useState<AddTaskValues>(() => {
     const startTime = initialTimes?.startTime ?? nextStepAfter(new Date());
     return {
@@ -105,7 +98,6 @@ function AddTaskForm({
   const duration = getDurationMinutes(startTime, endTime);
   const nextDay = endsNextDay(startTime, endTime);
 
-  // Let the clock draw the slot as it's being edited.
   React.useEffect(() => {
     onTimesChange({ startTime, endTime });
   }, [startTime, endTime, onTimesChange]);
@@ -124,7 +116,6 @@ function AddTaskForm({
               <FormControl>
                 <Input
                   placeholder="What are you doing?"
-                  // Focused first, so you can type the name straight away.
                   autoFocus
                   className="bg-white/40 dark:bg-white/5 border-black/20 dark:border-white/20 placeholder:text-black/40 dark:placeholder:text-white/40"
                   {...field}
@@ -168,7 +159,6 @@ function AddTaskForm({
           />
         </div>
 
-        {/* aria-live reads the new duration out to screen readers. */}
         <p
           aria-live="polite"
           className="text-center text-sm text-black/70 dark:text-white/70"

@@ -10,8 +10,7 @@ import {
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
-// forwardRef so the button can be a Radix Dialog trigger (Radix needs the
-// element to give focus back to when the dialog closes).
+// forwardRef so it can be a Radix Dialog trigger.
 export const Button = React.forwardRef<
   HTMLElement,
   {

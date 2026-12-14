@@ -20,12 +20,9 @@ type SlotPreviewProps = {
   start: number;
   end: number;
   size: number;
-  // Show the "9:00 PM → 11:30 PM" box in the middle while picking.
   showLabel: boolean;
 };
 
-// The dashed arc drawn while a slot is being picked on the clock, and while
-// the add-task panel is open, so the user can see where the task will go.
 export default function SlotPreview({
   start,
   end,

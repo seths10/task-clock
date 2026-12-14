@@ -12,14 +12,10 @@ import {
 type TimeStepperProps = {
   id: string;
   label: string;
-  // "HH:MM" on a 24-hour clock, the same format the schema checks.
   value: string;
   onChange: (value: string) => void;
 };
 
-// Picks a time with two columns, hours and minutes, each with up and down
-// arrows. Hours move by 1 and minutes by 15, and both wrap around midnight
-// (23:45 + 15 minutes is 00:00), just like the 24-hour dial.
 export function TimeStepper({ id, label, value, onChange }: TimeStepperProps) {
   const [hours, minutes] = value.split(":");
   const readable = formatTaskTime(timeOnDay(value));
@@ -58,9 +54,6 @@ export function TimeStepper({ id, label, value, onChange }: TimeStepperProps) {
                 <ChevronUp size={18} />
               </StepButton>
 
-              {/* A spinbutton is the ARIA role for "a number you step up and
-                  down". It can be focused with Tab and changed with the arrow
-                  keys, and screen readers announce the full time. */}
               <div
                 role="spinbutton"
                 tabIndex={0}
@@ -92,8 +85,6 @@ export function TimeStepper({ id, label, value, onChange }: TimeStepperProps) {
         ))}
       </div>
 
-      {/* The columns are 24-hour, like the dial; this shows the same time in
-          the viewer's own format, e.g. "9:15 PM". */}
       <span className="text-xs text-black/60 dark:text-white/60">
         {readable}
       </span>
@@ -101,9 +92,7 @@ export function TimeStepper({ id, label, value, onChange }: TimeStepperProps) {
   );
 }
 
-// The arrow buttons are for mouse and touch. They're left out of the Tab
-// order (tabIndex -1) because the spinbutton already handles the keyboard,
-// which keeps tabbing through the panel short.
+// Not tabbable: the spinbutton handles the keyboard.
 function StepButton({
   label,
   onClick,

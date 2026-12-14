@@ -7,7 +7,6 @@ const validTask = {
   endTime: "10:30",
 };
 
-// Returns the first error message for a field, or undefined if it's valid.
 const errorFor = (input: unknown, field: string) => {
   const result = AddTaskFormSchema.safeParse(input);
   if (result.success) return undefined;

@@ -27,8 +27,6 @@ export default function Navbar() {
   const day = currentTime.getDate() - 1;
   const month = currentTime.getMonth();
 
-  // The viewer's local time, with their time zone name (e.g. "02:30 PM GMT")
-  // so it's clear which zone the clock and tasks are shown in.
   const formattedTime = currentTime.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
@@ -39,17 +37,12 @@ export default function Navbar() {
     setMounted(true);
   }, []);
 
-  // The page is pre-rendered at build time, so the server's date and time are
-  // stale by the time it loads. Rendering them before mount caused a React
-  // hydration error and briefly showed the build date. The navbar is
-  // absolutely positioned, so rendering nothing first doesn't shift layout.
+  // Wait for mount: the pre-rendered date and time would be stale.
   if (!mounted) {
     return null;
   }
 
   return (
-    // On phones the date gets its own centred row under the time and theme
-    // button. From md up it is one row, with the date centred on the page.
     <div className="bg-transparent absolute top-0 left-0 right-0 flex flex-wrap items-center justify-between gap-y-3 px-5 pt-5 md:pt-8">
       <div className="flex h-3.5 items-center gap-3">
         <p className="text-lg whitespace-nowrap dark:text-white text-dark">

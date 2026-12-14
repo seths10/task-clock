@@ -22,8 +22,7 @@ export const getMonthFromIndex = (index: number) => {
   return months[index];
 };
 
-// 0x1000000 (16777216) so every colour from #000000 to #ffffff can be picked,
-// and padStart so small numbers like 0xabc become "#000abc", not "#abc".
+// 0x1000000 covers #000000-#ffffff; padStart keeps six digits.
 export const generateRandomColor = () => {
   const value = Math.floor(Math.random() * 0x1000000);
   return "#" + value.toString(16).padStart(6, "0");

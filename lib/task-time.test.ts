@@ -12,10 +12,7 @@ import {
   toTaskTimes,
 } from "@/lib/task-time";
 
-// vitest.config.ts runs the tests in Asia/Kolkata (UTC+5:30), so any code that
-// quietly used UTC instead of local time would be off by 5.5 hours and fail.
-// Node also lets us change process.env.TZ while running, which these tests use
-// to check a few more zones, including ones with daylight saving time.
+// Tests run in Asia/Kolkata (vitest.config.ts) and switch TZ at runtime.
 const ZONES = [
   "UTC",
   "Africa/Accra",
@@ -64,8 +61,7 @@ describe.each(ZONES)("in %s", (zone) => {
     process.env.TZ = zone;
     const { startTime } = toTaskTimes("23:30", "23:45");
 
-    // localStorage stores dates as ISO strings in UTC; reading them back with
-    // new Date() turns them into local time again.
+    // localStorage stores UTC ISO strings.
     const restored = new Date(JSON.parse(JSON.stringify(startTime)));
 
     expect(restored.getHours()).toBe(23);

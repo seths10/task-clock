@@ -43,7 +43,6 @@ const Clock: React.FC<ClockProps> = ({
     onSelectSlot,
   });
 
-  // The slot to draw: the one being picked, else the one in the open panel.
   const preview = selection
     ? { start: selection.start, end: selection.end }
     : previewSlot
@@ -61,7 +60,6 @@ const Clock: React.FC<ClockProps> = ({
     return () => clearInterval(timer);
   }, []);
 
-  // Stop any pending long-press delete if the clock unmounts mid-press.
   React.useEffect(() => {
     return () => {
       if (pressTimeoutRef.current) clearTimeout(pressTimeoutRef.current);
@@ -69,7 +67,6 @@ const Clock: React.FC<ClockProps> = ({
     };
   }, []);
 
-  // Pointer events (not mouse events) so press and hold also works on touch.
   const handleMouseDown = (
     task: Task,
     e: React.PointerEvent<SVGPathElement>
@@ -88,17 +85,13 @@ const Clock: React.FC<ClockProps> = ({
       setDeleteProgress(100);
       onDeleteTask(task);
       setIsDeleting(false);
-      // The deleted arc is gone, so it will never fire onMouseLeave.
-      // Clear the tooltip here instead of leaving it stuck on screen.
+      // The deleted arc never fires pointerleave, so clear the tooltip here.
       setHoveredTask(null);
       setHoverPosition(null);
     }, 3000);
   };
 
-  // resolvedTheme comes from the app's ThemeProvider, so the clock re-renders
-  // when the theme changes. The server can't know the theme, so we wait until
-  // after hydration to use it; otherwise the first browser render could
-  // disagree with the server HTML (a hydration mismatch).
+  // Wait for hydration: the server can't know the theme.
   const { resolvedTheme } = useTheme();
   const isDarkMode = hydrated && resolvedTheme === "dark";
 
@@ -120,9 +113,6 @@ const Clock: React.FC<ClockProps> = ({
   );
 
   return (
-    // overflow-visible lets the 6AM/6PM labels, which sit just outside the
-    // viewBox, show without making the SVG 500px wider than the clock.
-    // max-width and height: auto let the clock shrink to fit small screens.
     // touch-none stops a drag on the clock from scrolling the page.
     <svg
       ref={svgRef}
@@ -185,9 +175,7 @@ const Clock: React.FC<ClockProps> = ({
         );
       })}
 
-      {/* An invisible circle over the face and the task ring. Pressing it
-          starts picking a new slot; the task arcs are drawn on top of it,
-          so pressing an arc still starts the long-press delete. */}
+      {/* Clickable face for picking a slot; task arcs sit above it. */}
       <circle
         ref={faceRef}
         cx={size / 2}
@@ -219,7 +207,6 @@ const Clock: React.FC<ClockProps> = ({
             d={d}
             fill="none"
             cursor={isHovered ? "pointer" : "default"}
-            // While a slot is being picked, clicks go through the arcs.
             pointerEvents={selection ? "none" : undefined}
             stroke={task.color}
             initial={{ strokeWidth: 10 }}
@@ -232,19 +219,16 @@ const Clock: React.FC<ClockProps> = ({
             onPointerLeave={() => {
               setHoveredTask(null);
               setHoverPosition(null);
-              // Moving off the arc cancels the long-press, like letting go.
               handleMouseUp();
             }}
             onPointerDown={(e) => handleMouseDown(task, e)}
             onPointerUp={handleMouseUp}
-            // A long press on touch screens would open the context menu.
             onContextMenu={(e) => e.preventDefault()}
           />
         );
       })}
 
-      {/* The server pre-renders at build time, so only draw the current-time
-          hand once we're in the browser and know the real time. */}
+      {/* Only after hydration, once the real time is known. */}
       {hydrated && (
         <g pointerEvents="none">
           <line
