@@ -91,7 +91,13 @@ export default function HomeClient() {
     <div className="absolute top-0 z-[-2] h-screen w-screen bg-[#e6e5e5] dark:bg-[#000000] dark:bg-[radial-gradient(#ffffff33_0.5px,#09090b_1px)] dark:bg-[size:30px_30px]">
       <Navbar />
       <div className="flex justify-center items-center pt-[5rem] w-full h-full">
-        <Clock tasks={tasks} size={600} onDeleteTask={onDeleteTask} />
+        <Clock
+          tasks={tasks}
+          size={600}
+          onDeleteTask={onDeleteTask}
+          onSelectSlot={onSelectSlot}
+          previewSlot={isPanelOpen ? draftSlot : null}
+        />
       </div>
 
       <div className="absolute bottom-5 right-10">
@@ -172,7 +178,8 @@ export default function HomeClient() {
             as="h3"
             preset="slide"
           >
-            Press and hold on a task to delete it.
+            Click or drag on the clock to add a task. Press and hold a task
+            to delete it.
           </TextEffect>
           <div className="flex gap-1 items-center text-xs">
             <TextEffect

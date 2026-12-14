@@ -16,4 +16,8 @@ export type ClockProps = {
   tasks: Task[];
   size: number;
   onDeleteTask : (task: Task) => void;
+  // Called with the slot picked by clicking or dragging on the clock.
+  onSelectSlot?: (slot: TimeSlot) => void;
+  // A slot to draw as a dashed arc, e.g. the one in the open add-task panel.
+  previewSlot?: TimeSlot | null;
 }

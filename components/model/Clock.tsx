@@ -8,9 +8,17 @@ import {
   getCoordinatesForAngle,
   getLargeArcFlag,
 } from "@/lib/clock-math";
-import { formatTaskTime } from "@/lib/task-time";
+import { formatTaskTime, toMinutes } from "@/lib/task-time";
+import { useSlotPicker } from "@/hooks/useSlotPicker";
+import SlotPreview from "@/components/model/SlotPreview";
 
-const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
+const Clock: React.FC<ClockProps> = ({
+  tasks,
+  size,
+  onDeleteTask,
+  onSelectSlot,
+  previewSlot,
+}) => {
   const [currentTime, setCurrentTime] = React.useState(new Date());
   const hydrated = useHydration();
   const [hoveredTask, setHoveredTask] = React.useState<Task | null>(null);
@@ -23,6 +31,25 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
 
   const pressTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
   const progressIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  const svgRef = React.useRef<SVGSVGElement>(null);
+  const faceRef = React.useRef<SVGCircleElement>(null);
+  const { selection, handlers } = useSlotPicker({
+    svgRef,
+    hitAreaRef: faceRef,
+    center: size / 2,
+    onSelectSlot,
+  });
+
+  // The slot to draw: the one being picked, else the one in the open panel.
+  const preview = selection
+    ? { start: selection.start, end: selection.end }
+    : previewSlot
+    ? {
+        start: toMinutes(previewSlot.startTime),
+        end: toMinutes(previewSlot.endTime),
+      }
+    : null;
 
   React.useEffect(() => {
     const timer = setInterval(() => {
@@ -40,10 +67,12 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
     };
   }, []);
 
+  // Pointer events (not mouse events) so press and hold also works on touch.
   const handleMouseDown = (
     task: Task,
-    e: React.MouseEvent<SVGPathElement, MouseEvent>
+    e: React.PointerEvent<SVGPathElement>
   ) => {
+    if (e.button !== 0) return;
     setHoverPosition({ x: e.clientX, y: e.clientY });
     setIsDeleting(true);
     setDeleteProgress(0);
@@ -91,11 +120,16 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
   return (
     // overflow-visible lets the 6AM/6PM labels, which sit just outside the
     // viewBox, show without making the SVG 500px wider than the clock.
+    // max-width and height: auto let the clock shrink to fit small screens.
+    // touch-none stops a drag on the clock from scrolling the page.
     <svg
-      className="pt-6 overflow-visible"
+      ref={svgRef}
+      className="pt-6 overflow-visible touch-none select-none"
+      style={{ maxWidth: "100%", height: "auto" }}
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size + 25}`}
+      {...handlers}
     >
       <circle
         cx={size / 2}
@@ -152,6 +186,18 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
         );
       })}
 
+      {/* An invisible circle over the face and the task ring. Pressing it
+          starts picking a new slot; the task arcs are drawn on top of it,
+          so pressing an arc still starts the long-press delete. */}
+      <circle
+        ref={faceRef}
+        cx={size / 2}
+        cy={size / 2}
+        r={size / 2 - 15}
+        fill="transparent"
+        className={onSelectSlot ? "cursor-crosshair" : undefined}
+      />
+
       {tasks.map((task) => {
         const startAngle = getAngle(task.startTime);
         const endAngle = getAngle(task.endTime);
@@ -174,22 +220,26 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
             d={d}
             fill="none"
             cursor={isHovered ? "pointer" : "default"}
+            // While a slot is being picked, clicks go through the arcs.
+            pointerEvents={selection ? "none" : undefined}
             stroke={task.color}
             initial={{ strokeWidth: 10 }}
             animate={{ strokeWidth: isHovered ? 12 : 10 }}
             transition={{ duration: 0.2 }}
-            onMouseEnter={() => {
+            onPointerEnter={() => {
               setHoveredTask(task);
               setHoverPosition({ x: size / 2, y: size / 2 });
             }}
-            onMouseLeave={() => {
+            onPointerLeave={() => {
               setHoveredTask(null);
               setHoverPosition(null);
               // Moving off the arc cancels the long-press, like letting go.
               handleMouseUp();
             }}
-            onMouseDown={(e) => handleMouseDown(task, e)}
-            onMouseUp={handleMouseUp}
+            onPointerDown={(e) => handleMouseDown(task, e)}
+            onPointerUp={handleMouseUp}
+            // A long press on touch screens would open the context menu.
+            onContextMenu={(e) => e.preventDefault()}
           />
         );
       })}
@@ -204,14 +254,31 @@ const Clock: React.FC<ClockProps> = ({ tasks, size, onDeleteTask }) => {
           y2={currentHand.y}
           stroke="teal"
           strokeWidth="0.5"
+          pointerEvents="none"
         />
       )}
 
-      <circle cx={size / 2} cy={size / 2} r="0.25" fill="white" />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r="0.25"
+        fill="white"
+        pointerEvents="none"
+      />
+
+      {preview && (
+        <SlotPreview
+          start={preview.start}
+          end={preview.end}
+          size={size}
+          showLabel={selection !== null}
+        />
+      )}
 
       <AnimatePresence>
-        {hoveredTask && hoverPosition && (
+        {hoveredTask && hoverPosition && !selection && (
           <motion.g
+            pointerEvents="none"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
